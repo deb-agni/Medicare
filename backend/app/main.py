@@ -1,27 +1,20 @@
 
 from fastapi import FastAPI
+from app.routers import health, patients
 
-# Create a FastAPI application
 app = FastAPI(
     title="Medicare API",
     description="Backend API for the Medicare healthcare platform",
     version="1.0.0"
 )
 
+app.include_router(health.router)
+app.include_router(patients.router)
 
-# Root endpoint
-@app.get("/")
+
+@app.get("/", tags=["General"])
 def home():
     return {
         "message": "Welcome to Medicare!",
         "status": "Backend is running successfully"
-    }
-
-
-# Health check endpoint
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy",
-        "application": "Medicare"
     }
