@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class PatientCreate(BaseModel):
@@ -19,3 +19,13 @@ class PatientCreate(BaseModel):
         max_length=150,
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
     )
+
+
+class PatientResponse(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    full_name: str
+    age: int
+    email: str
