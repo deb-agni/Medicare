@@ -53,6 +53,23 @@ def create_patient(
 
 
 @router.get(
+    "/patients",
+    tags=["Patients"],
+    response_model=list[PatientResponse],
+    status_code=status.HTTP_200_OK
+)
+def get_patients(db: Session = Depends(get_db)):
+
+    statement = select(PatientModel)
+
+    patients = db.scalars(statement).all()
+
+    return patients
+
+
+
+
+@router.get(
     "/patients/{patient_id}",
     tags=["Patients"],
     response_model=PatientResponse,
@@ -77,3 +94,85 @@ def get_patient(
 
     return patient
 
+
+
+
+@router.put(
+    "/patients/{patient_id}",
+    tags=["Patients"],
+    response_model=PatientResponse,
+    status_code=status.HTTP_200_OK
+)
+def update_patient(
+    patient_id: int,
+    patient: PatientCreate,
+    db: Session = Depends(get_db)
+):
+
+    # Find the existing patient
+    db_patient = db.get(PatientModel, patient_id)
+
+    # Check whether the patient exists
+    if db_patient is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Patient not found"
+        )
+
+    # Update the patient's information
+    db_patient.full_name = patient.full_name
+    db_patient.age = patient.age
+    db_patient.email = patient.email
+
+    try:
+        # Save the updated information
+        db.commit()
+
+        # Refresh the database object
+        db.refresh(db_patient)
+
+    except IntegrityError:
+        # Undo the failed transaction
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A patient with this email already exists."
+        )
+
+    return db_patient
+
+
+
+
+
+@router.delete(
+    "/patients/{patient_id}",
+    tags=["Patients"],
+    status_code=status.HTTP_200_OK
+)
+def delete_patient(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    # Find the existing patient
+    db_patient = db.get(PatientModel, patient_id)
+
+    # Check whether the patient exists
+    if db_patient is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Patient not found"
+        )
+
+    # Delete the patient
+    db.delete(db_patient)
+
+    # Save the deletion permanently
+    db.commit()
+
+    return {
+        "message": "Patient deleted successfully",
+        "patient_id": patient_id
+    }
