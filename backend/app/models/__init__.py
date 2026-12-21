@@ -1,3 +1,5 @@
-from app.models.patient import Patient
 
-__all__ = ["Patient"]
+from app.models.patient import Patient
+from app.models.user import User
+
+__all__ = ["Patient", "User"]

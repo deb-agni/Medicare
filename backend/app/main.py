@@ -1,6 +1,6 @@
 
 from fastapi import FastAPI
-from app.routers import health, patients
+from app.routers import health, patients, auth
 
 app = FastAPI(
     title="Medicare API",
@@ -10,6 +10,7 @@ app = FastAPI(
 
 app.include_router(health.router)
 app.include_router(patients.router)
+app.include_router(auth.router)
 
 
 @app.get("/", tags=["General"])
